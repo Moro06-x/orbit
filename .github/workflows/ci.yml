@@ -1,0 +1,25 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Clone Vencord and drop Orbit in
+        run: |
+          git clone --depth 1 https://github.com/Vendicated/Vencord.git vencord
+          mkdir -p vencord/src/userplugins/orbit
+          cp src/userplugins/orbit/index.tsx vencord/src/userplugins/orbit/index.tsx
+      - name: Install, lint, typecheck, build
+        working-directory: vencord
+        run: |
+          corepack enable || npm install -g pnpm@12.15.0
+          pnpm install --frozen-lockfile
+          pnpm lint src/userplugins/orbit/index.tsx
+          pnpm test:ts
+          pnpm build --dev
